@@ -1,1 +1,1 @@
-Welcome to the cdynastat wiki!
+Welcome to the godynastat wiki!
