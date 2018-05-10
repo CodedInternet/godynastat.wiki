@@ -3,13 +3,14 @@ CAN bus is a broadcast bus, meaning any device can transmit any ID and there is 
 There are 2 modes of operation:
 
 ## EFF - 29-bit Extended CAN addressing.
-WIP
-
 This mode is used for high level configuration of boards. Each board has a unique address generated from the SoC's UID. The first 28-bits of the CAN ExtId are formed from this UID. Bit 29 is used as a direction bit so that the server can send messages to the UID (and UID respond) without an ID conflict.
-* Server -> Node bit 29 = 1
-* Node -> Server bit 29 = 0
 
-The Broadcast address 0x1fffffff may be used to send a message to all connected boards. For example to send a reset message and enumerate all UIDs (via the UID_INIT response).
+* Server -> Node bit 29 = 0
+* Node -> Server bit 29 = 1
+
+The Broadcast address 0x0fffffff may be used to send a message to all connected boards. For example to send a reset message and enumerate all UIDs (via the UID_INIT response).
+
+In Ext mode, the command / response is part of the 8-byte data payload.
 
 ## SFF - 11-bit Standard CAN addressing.
 This mode is used for node communication. Each node will have its StdId set using the UID mode above, and should represent the position of the board in the machine.
@@ -23,7 +24,12 @@ This schema ensures that the host has absolute priority, followed by the ordered
 CAN messages follow a well defined format consisting of an 11 bit (29 bit EFF) ID, 4 bit length field then up to 8 data bytes. For more information view the [Wikipedia CAN bus](https://en.wikipedia.org/wiki/CAN_bus#Frames).
 
 ## EFF messages
-WIP
+Name | Code | Len | Data | Description
+-----|------|-----|------|------------
+INIT | 0x0001 | 2 | None | Host: Request Init ACK <br> Node: Init complete / ACK
+ADDR | 0x0100 | 3 | 8b<Node ID> | Host: Set the node address (truncated to 5 bits, 0x0 reserved) <br> Node: Node ID saved
+RESET| 0xf5f5 | 2 | None | Host: Reset Node
+ERROR | 0xffff | 2 | None | Node: A fatal error has occured on this node
 
 ## Standard Flags/Masks
 
