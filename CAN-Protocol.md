@@ -52,4 +52,5 @@ I2C_READ | `0x00A0` |  |  | Not yet implemented
 I2C_WRITE | `0x00B0` |  |  | Not yet implemented
 ACCEL_UPDATE | `0x0100` | 0/6 | None <br> *or* <br> `8b<x>` <br>  `8b<y>` <br>  `8b<z>` <br>  `8b<øx>` <br> `8b<øy>` <br>  `8b<øz>` | Not yet implemented  <br> Host: request for accelerometer update - no data  <br> Node: accelerometer data  for `<x,y,z>` raw data and angle in degrees
 SENSOR_UPDATE | `0x0110` | 0/8 | None <br> *or* <br> `32b<length` <br> `32b<CRC32>` <br> *or* <br> `8x8b<data` | Host: manually request for matrix sensor update - no data  <br> Node (1st frame): prepare host to receive <length> bytes of data with <CRC32> checksum. Should wait for host to echo data back as ACK (1)  <br> Node (stream): send data in 8x8b chunks until <length> is reached
+VERSION | `0x1111` | 0/3/7 | Host: None <br> Node: Current version tag as either semvar (X.Y.Z) or git commit. Can also be `DEV` in the event of a local build for testing.
 
