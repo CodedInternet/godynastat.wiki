@@ -44,19 +44,20 @@ BROADCASE_FLAG | `0x000F` | Used to broadcast to all node simulantiously.
 
 Name | Code | Len | Data | Description
 -----|------|-----|------|------------
-ALLSTOP | `0x0000` | 0 | None | STOP ALL MOTORS IMMEDIATELY
-STAGE_COMMIT | `0x0010` | 0 | None | Commits all staged commands triggering nodes to actuate motors. Ensures a motor move command is not missed by waiting for ACK for each SET_POS before starting any movement.
-STAGE_RESET | `0x0020` | 0 | None | Resets the currently staged command in the event a movement needs to be aborted.
-UDATE_INTERVAL | `0x0030` | 4/8 | `32b<sensor_update> ` <br> (`32b<accel_update>`) | Host: Set regular update interval in ms. Can send both together for efficiency . <br> Node: ACK (echo)
-GET_POS | `0x0040` | 0/4 | None <br> *or* <br> `8b<M1_position>` <br> `8b<M2_position>` <br> `8b<M3_position>` <br> `8b<M4_position>` | Host: request current position of all motors  <br> Node: provide `<position>` of M1-4
-SET_POS | `0x0050` | 3 | `8b<motor> ` <br> `8b<position> ` <br> `8b<speed>` | Host: set `<motor>`'s target `<position>` and `<speed>`  <br> Node: ACK - echo command.
-STAGE_POS | `0x0060` | 3 | `8b<motor> ` <br> `8b<position> ` <br> `8b<speed>` | Host: set `<motor>`'s target `<position>` and `<speed>`  <br> Node: ACK - echo command. <br> Command is not executed until `STAGE_COMMIT` is received
-CALIBRATE | `0x0070` | 1 | `8b<motor> ` | Host: run calibration sequence for `<motor>` <br> Node: ACK - echo command. <br> Command is not executed until `STAGE_COMMIT` is received
-NVM_UPDATE | `0x0080` | 0 | None | Host: Request a forced NVM write to flash  <br> Node: NVM write complete (include calibration complete)
-NODE_SCAN_I2C | `0x0090` | 0/2 | None <br> *or* <br> `8b<bus>` <br> `8b<device>` | Host: Request I2C scan 
-I2C_READ | `0x00A0` |  |  | Not yet implemented
-I2C_WRITE | `0x00B0` |  |  | Not yet implemented
-ACCEL_UPDATE | `0x0100` | 0/6 | None <br> *or* <br> `8b<x>` <br>  `8b<y>` <br>  `8b<z>` <br>  `8b<øx>` <br> `8b<øy>` <br>  `8b<øz>` | Not yet implemented  <br> Host: request for accelerometer update - no data  <br> Node: accelerometer data  for `<x,y,z>` raw data and angle in degrees
-SENSOR_UPDATE | `0x0110` | 0/8 | None <br> *or* <br> `32b<length` <br> `32b<CRC32>` <br> *or* <br> `8x8b<data` | Host: manually request for matrix sensor update - no data  <br> Node (1st frame): prepare host to receive <length> bytes of data with <CRC32> checksum. Should wait for host to echo data back as ACK (1)  <br> Node (stream): send data in 8x8b chunks until <length> is reached
-VERSION | `0x03E0` | 0/3/7 | Host: None <br> Node: Current version tag as either semvar (X.Y.Z) or git commit. Can also be `DEV` in the event of a local build for testing.
+ALLSTOP         | `0x0000` | 0      | None | STOP ALL MOTORS IMMEDIATELY, disables drive output completely.˚
+ALLSTART        | `0x0010` | 0      | None | Inverse of ALLSTOP, enables drive output 
+RESERVED        | `0x0020` |        |  | 
+UPDATE_INTERVAL | `0x0030` | 4/8    | `32b<sensor_update> ` <br> (`32b<accel_update>`) | Host: Set regular update interval in ms. Can send both together for efficiency . <br> Node: ACK (echo)
+GET_POS         | `0x0040` | 0/8    | None <br> *or* <br> `16b<M1_position>` <br> `16b<M2_position>` <br> `16b<M3_position>` <br> `16b<M4_position>` | Host: request current position of all motors  <br> Node: provide `<position>` of M1-4
+SET_POS         | `0x0050` | 8      | `16b<M1_position>` <br> `16b<M2_position>` <br> `16b<M3_position>` <br> `16b<M4_position>` | Host: set `<position>` of M1-4  <br> Node: ACK - echo command. <br> `16b` values represent the full range of travel from `0 - fully retracted` to `65535 - fully extended`
+SET_SPEED       | `0x0060` | 4      | `8b<M1_speed> ` <br> `8b<M2_speed> ` <br> `8b<M3_speed> ` <br> `8b<M4_speed> ` | Host: set `<speed>` of M1-4  <br> Node: ACK - echo command.
+HOME            | `0x0070` | 0      | None | Host: home all motors on node <br> Node: ACK - echo command. <br> Motors do not return to their original position upon completion
+NVM_UPDATE      | `0x0080` | 0      | None | Host: Request a forced NVM write to flash  <br> Node: NVM write complete (include calibration complete)
+NODE_SCAN_I2C   | `0x0090` | 0/2    | None <br> *or* <br> `8b<bus>` <br> `8b<device>` | Host: Request I2C scan 
+I2C_READ        | `0x00A0` |        |  | Not yet implemented
+I2C_WRITE       | `0x00B0` |        |  | Not yet implemented
+ACCEL_UPDATE    | `0x0100` | 0/6    | None <br> *or* <br> `8b<x>` <br>  `8b<y>` <br>  `8b<z>` <br>  `8b<øx>` <br> `8b<øy>` <br>  `8b<øz>` | Not yet implemented  <br> Host: request for accelerometer update - no data  <br> Node: accelerometer data  for `<x,y,z>` raw data and angle in degrees
+SENSOR_UPDATE   | `0x0110` | 0/8    | None <br> *or* <br> `32b<length` <br> `32b<CRC32>` <br> *or* <br> `8x8b<data` | Host: manually request for matrix sensor update - no data  <br> Node (1st frame): prepare host to receive <length> bytes of data with <CRC32> checksum. Should wait for host to echo data back as ACK (1)  <br> Node (stream): send data in 8x8b chunks until <length> is reached
+RESET           | `0x03D0` | 0      | None | Reset a specific node.
+VERSION         | `0x03E0` | 0/3/7  | Host: None <br> Node: Current version tag as either semvar (X.Y.Z) or git commit. Can also be `DEV` in the event of a local build for testing.
 
